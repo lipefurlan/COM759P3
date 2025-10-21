@@ -30,7 +30,7 @@ Cada usuário vê apenas suas próprias mídias. É possível:
 ## 4. Perfil de Usuário
 
 * O usuário pode editar seus dados: **nome**, **email** e **senha**.
-* A senha só é atualizada se uma nova for informada.
+* A senha só é atualizada se uma nova senha for informada.
 
 ## 5. Controle de Acesso
 
