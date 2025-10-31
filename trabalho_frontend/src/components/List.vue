@@ -76,6 +76,7 @@
 
 <script>
 import '../assets/list.css'
+import { fetchMidias } from '@/services/api'
 
 export default {
   data () {
@@ -94,16 +95,13 @@ export default {
   },
 
   methods: {
-    fetchMidiaData () {
-      const userId = localStorage.getItem('user_id')
-      this.$http.get(`http://localhost:5000/list/${userId}`).then(
-        (response) => {
-          this.midias = response.body
-        },
-        (response) => {
-          console.error('Erro ao buscar dados das mídias:', response)
-        }
-      )
+    async fetchMidiaData () {
+      try {
+        const userId = localStorage.getItem('user_id')
+        this.midias = await fetchMidias(userId)
+      } catch (error) {
+        console.error('Erro ao buscar dados das mídias:', error)
+      }
     },
     logout () {
       localStorage.removeItem('username')

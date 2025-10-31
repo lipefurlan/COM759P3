@@ -41,6 +41,7 @@
 
 <script>
 import '../assets/global.css'
+import { authenticate } from '@/services/api'
 
 export default {
   data () {
@@ -52,26 +53,17 @@ export default {
     }
   },
   methods: {
-    fazerLogin () {
-      this.$http
-        .post('http://localhost:5000/login', this.usuario, {
-          headers: {
-            'Content-Type': 'application/json'
-          }
-        })
-        .then(
-          (response) => {
-            alert(response.body.mensagem)
+    async fazerLogin () {
+      try {
+        const response = await authenticate(this.usuario)
+        alert(response.mensagem)
 
-            // Sempre salva o username no localStorage
-            localStorage.setItem('user_id', response.body._id)
+        localStorage.setItem('user_id', response._id)
 
-            this.$router.push({ name: 'list' })
-          },
-          (error) => {
-            alert((error.body && error.body.mensagem) || 'Erro ao fazer login')
-          }
-        )
+        this.$router.push({ name: 'list' })
+      } catch (error) {
+        alert(error.message || 'Erro ao fazer login')
+      }
     }
   }
 }
