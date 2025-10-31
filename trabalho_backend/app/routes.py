@@ -7,11 +7,15 @@ from bson.objectid import ObjectId
 from werkzeug.security import generate_password_hash, check_password_hash
 import requests
 import os
+from time import time
 from dotenv import load_dotenv
 
 load_dotenv()
 
 TMDB_API_KEY = os.getenv("TMDB_API_KEY")
+tmdb_session = requests.Session()
+GENRES_CACHE_TTL = 60 * 60 * 24  # 24 hours
+_generos_cache = {'data': None, 'expires_at': 0}
 
 # Rotas para mídias
 @app.route('/')
@@ -149,16 +153,32 @@ def delete_user(userId):
         return jsonify(mensagem='Erro ao remover usuário.')
 
 def carregar_generos():
+    now = time()
+    if _generos_cache['data'] and now < _generos_cache['expires_at']:
+        return _generos_cache['data']
+
+    if not TMDB_API_KEY:
+        return {}
+
     url = "https://api.themoviedb.org/3/genre/movie/list"
     params = {
         "api_key": TMDB_API_KEY,
         "language": "pt-BR"
     }
-    resposta = requests.get(url, params=params)
+
+    try:
+        resposta = tmdb_session.get(url, params=params, timeout=10)
+    except requests.RequestException:
+        return _generos_cache['data'] or {}
+
     if resposta.status_code == 200:
         generos = resposta.json().get("genres", [])
-        return {g["id"]: g["name"] for g in generos}
-    return {}
+        generos_map = {g["id"]: g["name"] for g in generos}
+        _generos_cache['data'] = generos_map
+        _generos_cache['expires_at'] = now + GENRES_CACHE_TTL
+        return generos_map
+
+    return _generos_cache['data'] or {}
 
 @app.route('/tmdb')
 def buscar_tmdb():
@@ -173,7 +193,10 @@ def buscar_tmdb():
         "language": "pt-BR"
     }
 
-    response = requests.get(url, params=params)
+    try:
+        response = tmdb_session.get(url, params=params, timeout=10)
+    except requests.RequestException:
+        return jsonify([])
     generos_map = carregar_generos()
     resultados = []
 

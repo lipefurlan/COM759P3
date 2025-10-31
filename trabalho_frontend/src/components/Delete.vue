@@ -107,6 +107,7 @@
 
 <script>
 import '../assets/update.css'
+import { buscarMidia, removerMidia } from '@/services/api'
 
 export default {
   data () {
@@ -118,36 +119,31 @@ export default {
     this.getMidiaData()
   },
   methods: {
-    getMidiaData () {
-      this.$http
-        .get(`http://localhost:5000/getid/${this.$route.params.id}`)
-        .then(
-          (response) => {
-            this.midia.id = this.$route.params.id
-            this.midia.titulo = response.body.titulo
-            this.midia.tipo = response.body.tipo
-            this.midia.genero = response.body.genero
-            this.midia.ano = response.body.ano
-            this.midia.avaliacao = response.body.avaliacao
-            this.midia.descricao = response.body.descricao
-            this.$forceUpdate()
-          },
-          () => {
-            alert('Erro ao buscar dados da mídia.')
-          }
-        )
-    },
-    deleteMidia () {
-      this.$http.get(`http://localhost:5000/delete/${this.midia.id}`).then(
-        (response) => {
-          this.midia = {}
-          alert(response.body.mensagem)
-          this.$router.push('list')
-        },
-        (response) => {
-          alert(response.body.mensagem)
+    async getMidiaData () {
+      try {
+        const response = await buscarMidia(this.$route.params.id)
+        this.midia = {
+          id: this.$route.params.id,
+          titulo: response.titulo,
+          tipo: response.tipo,
+          genero: response.genero,
+          ano: response.ano,
+          avaliacao: response.avaliacao,
+          descricao: response.descricao
         }
-      )
+      } catch (error) {
+        alert(error.message || 'Erro ao buscar dados da mídia.')
+      }
+    },
+    async deleteMidia () {
+      try {
+        const response = await removerMidia(this.midia.id)
+        this.midia = {}
+        alert(response.mensagem)
+        this.$router.push({ name: 'list' })
+      } catch (error) {
+        alert(error.message || 'Erro ao deletar mídia.')
+      }
     }
   }
 }

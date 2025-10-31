@@ -106,6 +106,7 @@
 
 <script>
 import '../assets/update.css'
+import { atualizarMidia, buscarMidia } from '@/services/api'
 
 export default {
   data () {
@@ -117,26 +118,23 @@ export default {
     this.getFilmeData()
   },
   methods: {
-    getFilmeData () {
-      this.$http
-        .get(`http://localhost:5000/getid/${this.$route.params.id}`)
-        .then(
-          (response) => {
-            this.filme.id = this.$route.params.id
-            this.filme.titulo = response.body.titulo
-            this.filme.tipo = response.body.tipo
-            this.filme.genero = response.body.genero
-            this.filme.ano = response.body.ano
-            this.filme.avaliacao = response.body.avaliacao
-            this.filme.descricao = response.body.descricao
-            this.$forceUpdate()
-          },
-          () => {
-            alert('Erro ao buscar dados da mídia.')
-          }
-        )
+    async getFilmeData () {
+      try {
+        const response = await buscarMidia(this.$route.params.id)
+        this.filme = {
+          id: this.$route.params.id,
+          titulo: response.titulo,
+          tipo: response.tipo,
+          genero: response.genero,
+          ano: response.ano,
+          avaliacao: response.avaliacao,
+          descricao: response.descricao
+        }
+      } catch (error) {
+        alert(error.message || 'Erro ao buscar dados da mídia.')
+      }
     },
-    updateFilme () {
+    async updateFilme () {
       const avaliacao = parseFloat(this.filme.avaliacao)
 
       if (isNaN(avaliacao) || avaliacao < 0 || avaliacao > 10) {
@@ -144,22 +142,14 @@ export default {
         return
       }
 
-      this.$http
-        .post('http://localhost:5000/update', this.filme, {
-          headers: {
-            'Content-Type': 'application/json'
-          }
-        })
-        .then(
-          (response) => {
-            this.filme = {}
-            alert(response.body.mensagem)
-            this.$router.push('list')
-          },
-          (response) => {
-            alert(response.body.mensagem)
-          }
-        )
+      try {
+        const response = await atualizarMidia(this.filme)
+        this.filme = {}
+        alert(response.mensagem)
+        this.$router.push({ name: 'list' })
+      } catch (error) {
+        alert(error.message || 'Erro ao atualizar mídia.')
+      }
     }
   }
 }

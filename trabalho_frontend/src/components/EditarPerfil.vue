@@ -44,6 +44,7 @@
 
 <script>
 import '../assets/editarprofile.css'
+import { atualizarUsuario, buscarUsuario } from '@/services/api'
 
 export default {
   data () {
@@ -59,7 +60,7 @@ export default {
       trocarSenha: false
     }
   },
-  created () {
+  async created () {
     const userId = localStorage.getItem('user_id')
     if (!userId) {
       alert('Você precisa estar logado.')
@@ -67,14 +68,18 @@ export default {
       return
     }
 
-    this.$http.get(`http://localhost:5000/getuser/${userId}`).then((res) => {
-      this.usuario.id = res.body._id.$oid
-      this.usuario.username = res.body.username
-      this.usuario.email = res.body.email
-    })
+    try {
+      const response = await buscarUsuario(userId)
+      this.usuario.id = response._id.$oid
+      this.usuario.username = response.username
+      this.usuario.email = response.email
+    } catch (error) {
+      alert(error.message || 'Erro ao carregar dados do usuário.')
+      this.$router.push({ name: 'login' })
+    }
   },
   methods: {
-    atualizarPerfil () {
+    async atualizarPerfil () {
       if (this.trocarSenha) {
         if (!this.novaSenha || this.novaSenha !== this.confirmarSenha) {
           alert('As senhas não coincidem ou estão vazias.')
@@ -82,20 +87,16 @@ export default {
         }
         this.usuario.password = this.novaSenha
       } else {
-        this.usuario.password = '' // será ignorado pelo backend
+        this.usuario.password = ''
       }
 
-      this.$http.post('http://localhost:5000/updateuser', this.usuario, {
-        headers: { 'Content-Type': 'application/json' }
-      }).then(
-        (res) => {
-          alert(res.body.mensagem)
-          this.$router.push({ name: 'perfil' })
-        },
-        (err) => {
-          alert((err.body && err.body.mensagem) || 'Erro ao atualizar perfil')
-        }
-      )
+      try {
+        const response = await atualizarUsuario(this.usuario)
+        alert(response.mensagem)
+        this.$router.push({ name: 'perfil' })
+      } catch (error) {
+        alert(error.message || 'Erro ao atualizar perfil')
+      }
     }
   }
 }

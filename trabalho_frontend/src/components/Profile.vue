@@ -20,6 +20,8 @@
 
 <script>
 import '../assets/profile.css'
+import { buscarUsuario } from '@/services/api'
+
 export default {
   data () {
     return {
@@ -29,7 +31,7 @@ export default {
       }
     }
   },
-  created () {
+  async created () {
     const userId = localStorage.getItem('user_id')
     if (!userId) {
       alert('Você precisa estar logado.')
@@ -37,16 +39,14 @@ export default {
       return
     }
 
-    this.$http.get(`http://localhost:5000/getuser/${userId}`).then(
-      (res) => {
-        this.usuario.username = res.body.username
-        this.usuario.email = res.body.email
-      },
-      () => {
-        alert('Erro ao carregar os dados do usuário.')
-        this.$router.push({ name: 'login' })
-      }
-    )
+    try {
+      const response = await buscarUsuario(userId)
+      this.usuario.username = response.username
+      this.usuario.email = response.email
+    } catch (error) {
+      alert(error.message || 'Erro ao carregar os dados do usuário.')
+      this.$router.push({ name: 'login' })
+    }
   },
   methods: {
     irParaEdicao () {

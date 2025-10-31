@@ -1,17 +1,6 @@
 import Vue from 'vue'
 import Router from 'vue-router'
-import VueResource from 'vue-resource'
-import Create from '../components/Create.vue'
-import Update from '../components/Update.vue'
-import List from '../components/List.vue'
-import Delete from '../components/Delete.vue'
-import Cadastro from '@/components/Cadastro.vue'
-import Login from '@/components/Login.vue'
-import Profile from '@/components/Profile.vue'
-import EditarPerfil from '../components/EditarPerfil.vue'
-
 Vue.use(Router)
-Vue.use(VueResource)
 
 export default new Router({
   mode: 'history',
@@ -19,42 +8,42 @@ export default new Router({
     {
       path: '/create',
       name: 'create',
-      component: Create
+      component: () => import(/* webpackChunkName: "create" */ '@/components/Create.vue')
     },
     {
       path: '/update',
       name: 'update',
-      component: Update
+      component: () => import(/* webpackChunkName: "update" */ '@/components/Update.vue')
     },
     {
       path: '/list',
       name: 'list',
-      component: List
+      component: () => import(/* webpackChunkName: "list" */ '@/components/List.vue')
     },
     {
       path: '/delete',
       name: 'delete',
-      component: Delete
+      component: () => import(/* webpackChunkName: "delete" */ '@/components/Delete.vue')
     },
     {
       path: '/cadastro',
       name: 'cadastro',
-      component: Cadastro
+      component: () => import(/* webpackChunkName: "cadastro" */ '@/components/Cadastro.vue')
     },
     {
       path: '/login',
       name: 'login',
-      component: Login
+      component: () => import(/* webpackChunkName: "login" */ '@/components/Login.vue')
     },
     {
       path: '/perfil',
       name: 'perfil',
-      component: Profile
+      component: () => import(/* webpackChunkName: "profile" */ '@/components/Profile.vue')
     },
     {
       path: '/editarperfil',
       name: 'editarperfil',
-      component: EditarPerfil
+      component: () => import(/* webpackChunkName: "editar-perfil" */ '@/components/EditarPerfil.vue')
     },
     {
       path: '/',

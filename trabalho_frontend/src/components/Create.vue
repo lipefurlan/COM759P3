@@ -96,6 +96,7 @@
 
 <script>
 import '../assets/global.css'
+import { createMidia, fetchSugestoes } from '@/services/api'
 
 export default {
   data () {
@@ -122,20 +123,17 @@ export default {
   },
 
   methods: {
-    buscarSugestoes () {
+    async buscarSugestoes () {
       if (this.midia.titulo.length < 2) {
         this.sugestoes = []
         return
       }
 
-      this.$http.get(`http://localhost:5000/tmdb?q=${this.midia.titulo}`).then(
-        (res) => {
-          this.sugestoes = res.body
-        },
-        () => {
-          this.sugestoes = []
-        }
-      )
+      try {
+        this.sugestoes = await fetchSugestoes(this.midia.titulo)
+      } catch (error) {
+        this.sugestoes = []
+      }
     },
     selecionarMidia (sugestao) {
       this.midia.titulo = sugestao.titulo
@@ -147,29 +145,21 @@ export default {
       this.bloquearCampos = true
       this.sugestoes = []
     },
-    addMidia () {
+    async addMidia () {
       const userId = localStorage.getItem('user_id')
       const midiaComUsuario = {
         ...this.midia,
         user_id: userId
       }
 
-      this.$http
-        .post('http://localhost:5000/create', midiaComUsuario, {
-          headers: {
-            'Content-Type': 'application/json'
-          }
-        })
-        .then(
-          (response) => {
-            this.limparCampos()
-            alert(response.body.mensagem)
-            this.$router.push({ name: 'list' })
-          },
-          (error) => {
-            alert((error.body && error.body.mensagem) || 'Erro ao cadastrar mídia')
-          }
-        )
+      try {
+        const response = await createMidia(midiaComUsuario)
+        this.limparCampos()
+        alert(response.mensagem)
+        this.$router.push({ name: 'list' })
+      } catch (error) {
+        alert(error.message || 'Erro ao cadastrar mídia')
+      }
     },
     applyRatingMask (event) {
       let value = event.target.value.replace(/[^0-9.]/g, '')

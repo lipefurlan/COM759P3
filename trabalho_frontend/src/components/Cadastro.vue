@@ -30,7 +30,6 @@
                 />
               </div>
 
-
               <div class="senha">
                 <input
                   type="password"
@@ -69,8 +68,10 @@
 </template>
 
 <script>
+import { cadastrarUsuario } from '@/services/api'
+
 export default {
-  data() {
+  data () {
     return {
       usuario: {
         username: '',
@@ -78,33 +79,23 @@ export default {
         password: ''
       },
       repetirSenha: ''
-    };
+    }
   },
   methods: {
-    cadastrarUsuario() {
-      // Verifica se as senhas são iguais
+    async cadastrarUsuario () {
       if (this.usuario.password !== this.repetirSenha) {
-        alert('As senhas não coincidem!');
-        return;
+        alert('As senhas não coincidem!')
+        return
       }
 
-      // Requisição
-      this.$http
-        .post('http://localhost:5000/cadastro', this.usuario, {
-          headers: {
-            'Content-Type': 'application/json'
-          }
-        })
-        .then(
-          (response) => {
-            alert(response.body.mensagem);
-            this.$router.push({ name: 'login' }); // Redireciona para a página de login
-          },
-          (error) => {
-            alert((error.body && error.body.mensagem) || 'Erro ao cadastrar');
-          }
-        );
+      try {
+        const response = await cadastrarUsuario(this.usuario)
+        alert(response.mensagem)
+        this.$router.push({ name: 'login' })
+      } catch (error) {
+        alert(error.message || 'Erro ao cadastrar')
+      }
     }
   }
-};
+}
 </script>
